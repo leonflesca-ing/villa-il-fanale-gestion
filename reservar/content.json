@@ -155,13 +155,33 @@
     },
     {
       "id": "mwzf3wzx8mevt",
-      "image": "../assets/pagina-galleryItem-mwzf3wzx8mevt-1795811835720.jpg",
+      "image": "../assets/pagina-galleryItem-mwzf3wzx8mevt-1795812674708.jpg",
       "caption": "Villa il Fanale"
     },
     {
       "id": "mwzfyicisdveo",
-      "image": "../assets/jardin-entrada.png",
+      "image": "../assets/pagina-galleryItem-mwzfyicisdveo-1795812677337.jpg",
       "caption": "Villa il Fanale "
+    },
+    {
+      "id": "mwzg3x1mzzhlx",
+      "image": "../assets/pagina-galleryItem-mwzg3x1mzzhlx-1795812679717.jpg",
+      "caption": "Nueva foto 19"
+    },
+    {
+      "id": "mwzg3yda944hu",
+      "image": "../assets/pagina-galleryItem-mwzg3yda944hu-1795812684422.jpg",
+      "caption": "Nueva foto 20"
+    },
+    {
+      "id": "mwzg40omvp399",
+      "image": "../assets/pagina-galleryItem-mwzg40omvp399-1795812688250.jpg",
+      "caption": "Nueva foto 21"
+    },
+    {
+      "id": "mwzggbytsh783",
+      "image": "../assets/jardin-entrada.png",
+      "caption": "Nueva foto 23"
     }
   ],
   "depositPercent": 50,
