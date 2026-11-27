@@ -30,7 +30,7 @@
   "detailsEyebrow": "TODO LO NECESARIO",
   "detailsTitle": "Preparada para",
   "detailsSubtitle": "disfrutarla.",
-  "amenity1Title": "Hasta 4 personas",
+  "amenity1Title": "Hasta 5 personas",
   "amenity1Description": "Una cama matrimonial y tres individuales.",
   "amenity2Title": "Cocina equipada",
   "amenity2Description": "Cocina a gas, heladera, microondas y vajilla completa.",
@@ -67,7 +67,7 @@
   "bookingEyebrow": "TU PRÓXIMA ESCAPADA",
   "bookingTitle": "Reservá directo.",
   "bookingDescription": "Elegí tus fechas en el calendario y mirá el precio exacto al instante. Te confirmamos por WhatsApp y la reserva queda firme con la seña.",
-  "bookingImage": "../assets/fanale-05.jpg",
+  "bookingImage": "../assets/frente.png",
   "footerLocation": "Alpa Corral · Córdoba · Argentina",
   "regularNight": 75000,
   "highNight": 80000,
@@ -85,13 +85,18 @@
     },
     {
       "id": "gallery-3",
-      "image": "../assets/asador.png",
+      "image": "../assets/pagina-galleryItem-gallery-3-1795810289324.jpg",
       "caption": "Asador"
     },
     {
       "id": "gallery-4",
-      "image": "../assets/galeria.png",
+      "image": "../assets/pagina-galleryItem-gallery-4-1795810291395.jpg",
       "caption": "Galería"
+    },
+    {
+      "id": "gallery-5",
+      "image": "../assets/pagina-galleryItem-gallery-5-1795810283063.jpg",
+      "caption": "Rincones con historia"
     },
     {
       "id": "mqvr5kkoe9cva",
@@ -100,7 +105,7 @@
     },
     {
       "id": "mv0eya2qmbmm0",
-      "image": "../assets/pagina-galleryItem-mv0eya2qmbmm0-1791517977561.jpg",
+      "image": "../assets/pagina-galleryItem-mv0eya2qmbmm0-1795810293502.jpg",
       "caption": "Comedor"
     },
     {
@@ -110,58 +115,33 @@
     },
     {
       "id": "mv0ezsqqo06j8",
-      "image": "../assets/pagina-galleryItem-mv0ezsqqo06j8-1791517979815.jpg",
+      "image": "../assets/pagina-galleryItem-mv0ezsqqo06j8-1795810285065.jpg",
       "caption": "."
     },
     {
-      "id": "nueva-01",
-      "image": "../assets/fanale-01.jpg",
-      "caption": "Camas individuales"
+      "id": "mwzeyte9b1ojh",
+      "image": "../assets/pagina-galleryItem-mwzeyte9b1ojh-1795810287192.jpg",
+      "caption": "Nueva foto 10"
     },
     {
-      "id": "nueva-02",
-      "image": "../assets/fanale-02.jpg",
-      "caption": "Sillón y máscaras"
+      "id": "mwzez9qoavc89",
+      "image": "../assets/pagina-galleryItem-mwzez9qoavc89-1795810295683.jpg",
+      "caption": "Nueva foto 11"
     },
     {
-      "id": "nueva-03",
-      "image": "../assets/fanale-03.jpg",
-      "caption": "Comedor y altillo"
+      "id": "mwzezcyeh0juh",
+      "image": "../assets/pagina-galleryItem-mwzezcyeh0juh-1795810297852.jpg",
+      "caption": "Nueva foto 12"
     },
     {
-      "id": "nueva-04",
-      "image": "../assets/fanale-04.jpg",
-      "caption": "Mesa y escalera"
+      "id": "mwzezf7g5xewv",
+      "image": "../assets/pagina-galleryItem-mwzezf7g5xewv-1795810300151.jpg",
+      "caption": "Nueva foto 13"
     },
     {
-      "id": "nueva-05",
-      "image": "../assets/fanale-05.jpg",
-      "caption": "Vista del loft"
-    },
-    {
-      "id": "nueva-06",
-      "image": "../assets/fanale-06.jpg",
-      "caption": "Dormitorio de camas individuales"
-    },
-    {
-      "id": "nueva-07",
-      "image": "../assets/fanale-07.jpg",
-      "caption": "Sala de estar"
-    },
-    {
-      "id": "nueva-08",
-      "image": "../assets/fanale-08.jpg",
-      "caption": "Rincón de la sala"
-    },
-    {
-      "id": "nueva-09",
-      "image": "../assets/fanale-09.jpg",
-      "caption": "Sala y ventanales"
-    },
-    {
-      "id": "nueva-10",
-      "image": "../assets/fanale-10.jpg",
-      "caption": "Hamaca en la galería"
+      "id": "mwzezgio6ai4y",
+      "image": "../assets/pagina-galleryItem-mwzezgio6ai4y-1795810302142.jpg",
+      "caption": "Nueva foto 14"
     }
   ],
   "depositPercent": 50,
