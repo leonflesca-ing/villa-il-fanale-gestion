@@ -26,7 +26,7 @@
   "gallery4Caption": "Galería",
   "gallery5Image": "../assets/rincon.png",
   "gallery5Caption": "Rincones con historia",
-  "detailsImage": "../assets/cartel.png",
+  "detailsImage": "../assets/pagina-detailsImage-1795811838890.jpg",
   "detailsEyebrow": "TODO LO NECESARIO",
   "detailsTitle": "Preparada para",
   "detailsSubtitle": "disfrutarla.",
@@ -67,7 +67,7 @@
   "bookingEyebrow": "TU PRÓXIMA ESCAPADA",
   "bookingTitle": "Reservá directo.",
   "bookingDescription": "Elegí tus fechas en el calendario y mirá el precio exacto al instante. Te confirmamos por WhatsApp y la reserva queda firme con la seña.",
-  "bookingImage": "../assets/frente.png",
+  "bookingImage": "../assets/pagina-bookingImage-1795811841813.jpg",
   "footerLocation": "Alpa Corral · Córdoba · Argentina",
   "regularNight": 75000,
   "highNight": 80000,
@@ -120,7 +120,7 @@
     },
     {
       "id": "mwzeyte9b1ojh",
-      "image": "../assets/pagina-galleryItem-mwzeyte9b1ojh-1795810287192.jpg",
+      "image": "../assets/pagina-galleryItem-mwzeyte9b1ojh-1795811833196.jpg",
       "caption": "Nueva foto 10"
     },
     {
@@ -142,6 +142,26 @@
       "id": "mwzezgio6ai4y",
       "image": "../assets/pagina-galleryItem-mwzezgio6ai4y-1795810302142.jpg",
       "caption": "Nueva foto 14"
+    },
+    {
+      "id": "mwzf3uefb28la",
+      "image": "../assets/pagina-galleryItem-mwzf3uefb28la-1795811827986.jpg",
+      "caption": "Nueva foto 15"
+    },
+    {
+      "id": "mwzf3vo8ppwx4",
+      "image": "../assets/pagina-galleryItem-mwzf3vo8ppwx4-1795811830671.jpg",
+      "caption": "Nueva foto 16"
+    },
+    {
+      "id": "mwzf3wzx8mevt",
+      "image": "../assets/pagina-galleryItem-mwzf3wzx8mevt-1795811835720.jpg",
+      "caption": "Nueva foto 17"
+    },
+    {
+      "id": "mwzfyicisdveo",
+      "image": "../assets/jardin-entrada.png",
+      "caption": "Nueva foto 18"
     }
   ],
   "depositPercent": 50,
