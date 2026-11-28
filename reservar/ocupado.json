@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-28T03:09:04.232Z",
+  "updatedAt": "2026-11-28T03:09:55.482Z",
   "ranges": [
     {
       "id": "mwztxy7bmi5ly",
@@ -23,6 +23,12 @@
       "id": "mwztzsueq27as",
       "start": "2027-02-15",
       "end": "2027-02-03",
+      "source": "Directa"
+    },
+    {
+      "id": "mwzu0wdzzmbkx",
+      "start": "2027-02-15",
+      "end": "2027-03-03",
       "source": "Directa"
     }
   ]
