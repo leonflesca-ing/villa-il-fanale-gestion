@@ -1,6 +1,12 @@
 {
-  "updatedAt": "2026-11-27T20:07:15.661Z",
+  "updatedAt": "2026-11-28T03:07:37.866Z",
   "ranges": [
+    {
+      "id": "mwztxy7bmi5ly",
+      "start": "2026-11-28",
+      "end": "2026-12-09",
+      "source": "Directa"
+    },
     {
       "id": "mwdkt9rutmab1",
       "start": "2026-12-11",
