@@ -30,7 +30,7 @@
   "detailsEyebrow": "TODO LO NECESARIO",
   "detailsTitle": "Preparada para",
   "detailsSubtitle": "disfrutarla.",
-  "amenity1Title": "Hasta 5 personas",
+  "amenity1Title": "Hasta 4 personas",
   "amenity1Description": "Una cama matrimonial y tres individuales.",
   "amenity2Title": "Cocina equipada",
   "amenity2Description": "Cocina a gas, heladera, microondas y vajilla completa.",
@@ -69,9 +69,9 @@
   "bookingDescription": "Elegí tus fechas en el calendario y mirá el precio exacto al instante. Te confirmamos por WhatsApp y la reserva queda firme con la seña.",
   "bookingImage": "../assets/pagina-bookingImage-1795811841813.jpg",
   "footerLocation": "Alpa Corral · Córdoba · Argentina",
-  "regularNight": 75000,
-  "highNight": 80000,
-  "singleNight": 100000,
+  "regularNight": 95000,
+  "highNight": 95000,
+  "singleNight": 130000,
   "galleryItems": [
     {
       "id": "gallery-1",
