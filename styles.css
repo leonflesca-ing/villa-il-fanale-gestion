@@ -454,3 +454,5 @@ body.modal-open { overflow: hidden; }
 @media (max-width: 760px) { .res-row .channel-dot { display: none; } .res-row { border-left: 4px solid var(--line); } }
 .help-steps { margin: 12px 0; padding-left: 20px; line-height: 1.7; } .help-steps a { color: var(--pine); font-weight: 700; }
 a.primary-button { display: inline-flex; align-items: center; text-decoration: none; padding: 11px 16px; border-radius: 12px; }
+
+.night-rate{display:block;max-width:100%;font-size:11px;padding:2px 4px;margin:2px 0;border:0;background:transparent;color:inherit;cursor:pointer;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.night-rate:hover{text-decoration:underline}
