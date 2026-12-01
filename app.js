@@ -1,6 +1,6 @@
 const STORAGE_KEY = 'villa-il-fanale-v1';
 const ADMIN_SESSION_KEY = 'villa-il-fanale-github-session';
-const GITHUB_OWNER = 'leonflesca-ing';
+const GITHUB_OWNER = 'villailfanale';
 const GITHUB_REPO = 'villa-il-fanale-gestion';
 const PUBLIC_IMAGE_MAX_SIDE = 1800;
 const PUBLIC_IMAGE_MAX_BYTES = 6 * 1024 * 1024;
@@ -55,7 +55,7 @@ const defaultState = {
   ],
   settings: {
     owner: '', dni: '', phone: '', facebookUrl: '', instagramUrl: '', airbnbIcsUrl: '', bookingEndpoint: '', bookingAdminKey: '',
-    publicSiteUrl: 'https://leonflesca-ing.github.io/villa-il-fanale-gestion/reservar/',
+    publicSiteUrl: 'https://villailfanale.github.io/villa-il-fanale-gestion/reservar/',
     metaUrl: 'https://business.facebook.com/latest/inbox/all',
     maxGuests: 5, singleNight: 100000, regularNight: 60000, highNight: 65000,
     checkin: '15:00', checkout: '11:00', minNights: 2,
@@ -99,6 +99,7 @@ function loadState() {
 function normalizeState(saved) {
   const next = { ...structuredClone(defaultState), ...saved, settings: { ...defaultState.settings, ...saved.settings }, publicContent: { ...defaultState.publicContent, ...saved.publicContent } };
   next.meta = { updatedAt: 0, ...(saved.meta || {}) };
+  if (next.settings.publicSiteUrl === 'https://leonflesca-ing.github.io/villa-il-fanale-gestion/reservar/') next.settings.publicSiteUrl = defaultState.settings.publicSiteUrl;
   if (!next.meta.autoTasksRemoved) {
     // Las tareas que la app creaba sola con cada reserva ya no se usan.
     next.tasks = (next.tasks || []).filter(task => !task.reservationId);
@@ -824,7 +825,7 @@ function renderAssistant() {
 function renderConnections() {
   const isSecure = location.protocol === 'https:' || location.hostname === 'localhost';
   const imported = state.reservations.filter(r => r.external).length;
-  const site = (state.settings.publicSiteUrl || 'https://leonflesca-ing.github.io/villa-il-fanale-gestion/reservar/').replace(/\/?$/, '/');
+  const site = (state.settings.publicSiteUrl || 'https://villailfanale.github.io/villa-il-fanale-gestion/reservar/').replace(/\/?$/, '/');
   const src = Externals.sources; const evs = Externals.events;
   const srcState = name => src[name] === 'ok' ? `<span class="pill"><span class="dot"></span>Conectado</span>` : src[name] === 'error' ? `<span class="pill rust"><span class="dot"></span>Error al leer</span>` : `<span class="pill warn"><span class="dot"></span>Sin conectar</span>`;
   return `<section class="card calendars-card">
