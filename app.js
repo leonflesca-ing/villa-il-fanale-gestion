@@ -1551,7 +1551,7 @@ const Memory = (() => {
 
 const Cloud = (() => {
   const BRANCH = 'datos', PATH = 'estado.enc', PASS_KEY = 'villa-il-fanale-clave-respaldo';
-  let status = 'off', pushTimer = null, busy = false, pendingPush = false, lastSha = null;
+  let hydrated = false, dirty = false, status = 'off', pushTimer = null, busy = false, pendingPush = false, lastSha = null;
   const token = () => sessionStorage.getItem(ADMIN_SESSION_KEY);
   const pass = () => { try { return localStorage.getItem(PASS_KEY) || ''; } catch { return ''; } };
   const available = () => !!token();
@@ -1589,10 +1589,10 @@ const Cloud = (() => {
     return JSON.parse(text);
   }
   async function writeRemote(secret) {
-    throw new Error('Escritura temporalmente bloqueada durante la recuperación');
+    if (!hydrated) throw new Error('Primero descargá el respaldo');
     const body = { message: `Respaldo de datos ${new Date().toISOString()}`, content: textToBase64(await encrypt(state, secret)), branch: BRANCH, ...(lastSha ? { sha: lastSha } : {}) };
     const response = await fetchWithTimeout(endpoint(), { method: 'PUT', headers: { ...githubHeaders(token()), 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, GITHUB_WRITE_TIMEOUT_MS);
-    if (response.status === 409 || response.status === 422) { await readRemote(); return writeRemote(secret); }
+    if (response.status === 409 || response.status === 422) throw new Error('La nube cambió; sincronizá antes de guardar.');
     if (!response.ok) throw new Error(await githubErrorMessage(response, 'No se pudo guardar la copia en la nube.'));
     lastSha = (await response.json()).content?.sha || null;
   }
@@ -1609,39 +1609,37 @@ const Cloud = (() => {
     el.title = map[2] || map[1];
   }
   function schedulePush() {
-    if (!enabled()) return setStatus('off');
+    if (!enabled() || !hydrated) return setStatus('off');
+    dirty = true;
     setStatus('saving');
     clearTimeout(pushTimer); pushTimer = setTimeout(push, 2200);
   }
   async function push() {
-    if (!enabled()) return;
+    if (!enabled() || !hydrated || !dirty) return;
     if (busy) { pendingPush = true; return; }
     busy = true;
-    try { await writeRemote(pass()); setStatus('saved'); }
-    catch (error) { console.warn(error); setStatus('error'); }
+    try { dirty = false; await writeRemote(pass()); setStatus('saved'); }
+    catch (error) { dirty = true; console.warn(error); setStatus('error'); }
     finally { busy = false; if (pendingPush) { pendingPush = false; push(); } }
   }
   async function syncNow(manual = false) {
     if (!enabled()) { if (manual) openSetup(); return; }
-    setStatus('saving');
+    if (busy) return;
+    if (dirty && hydrated) { await push(); return; }
+    busy = true; setStatus('saving');
     try {
       const remote = await readRemote();
-      if (remote && (remote.updatedAt || 0) >= (state.meta?.updatedAt || 0)) {
-        const data = await decrypt(remote, pass());
-        await Memory.snapshot(state, 'Antes de traer datos de la nube');
-        const photos = state.photoLibrary;
-        state = normalizeState(data); state.photoLibrary = photos || [];
-        saveState(manual ? 'Datos actualizados desde la nube' : '', { keepTimestamp: true, skipCloud: true });
-        render(); setStatus('saved');
-        if (!manual) toast('Traje tus últimos cambios desde la nube');
-      } else if (!remote || (remote.updatedAt || 0) < (state.meta?.updatedAt || 0)) {
-        await writeRemote(pass()); setStatus('saved'); if (manual) toast('Copia en la nube actualizada');
-      } else { setStatus('saved'); if (manual) toast('Todo está sincronizado'); }
+      if (!remote) throw new Error('No se encontró el respaldo existente');
+      const data = await decrypt(remote, pass());
+      const photos = state.photoLibrary;
+      state = normalizeState(data); state.photoLibrary = photos || [];
+      saveState('', { keepTimestamp: true, skipCloud: true });
+      hydrated = true; render(); setStatus('saved');
+      if (manual) toast('Datos actualizados desde la nube');
     } catch (error) {
-      console.warn(error);
-      if (error?.name === 'OperationError') { setStatus('error'); toast('La clave de respaldo no coincide con la copia en la nube'); }
-      else { setStatus('error'); if (manual) toast(error.message || 'No se pudo sincronizar'); }
-    }
+      hydrated = false; setStatus('error'); console.warn(error);
+      toast(error.name === 'OperationError' ? 'La clave de respaldo no coincide' : error.message);
+    } finally { busy = false; }
   }
   function start() {
     renderStatus();
@@ -1682,10 +1680,9 @@ const Cloud = (() => {
             saveState('', { keepTimestamp: true, skipCloud: true });
           }
         } else {
-          localStorage.setItem(PASS_KEY, secret);
-          await writeRemote(secret);
+          throw new Error('No se encontró el respaldo existente');
         }
-        setStatus('saved'); closeModal(); render(); toast('Memoria en la nube activada ✓');
+        hydrated = true; dirty = false; setStatus('saved'); closeModal(); render(); toast('Memoria en la nube activada ✓');
       } catch (error) {
         button.disabled = false; button.textContent = exists ? 'Conectar' : 'Activar';
         errorBox.textContent = error?.name === 'OperationError' ? 'Esa no es la clave de respaldo de tu copia.' : (error.message || 'No se pudo conectar con GitHub.');
@@ -1694,6 +1691,7 @@ const Cloud = (() => {
     });
   }
   function forgetDevice() {
+    hydrated = false; dirty = false; clearTimeout(pushTimer);
     try { localStorage.removeItem(PASS_KEY); } catch {}
     setStatus('off'); render(); toast('Este dispositivo dejó de sincronizar. Tus datos siguen acá.');
   }
