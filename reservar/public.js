@@ -6,6 +6,7 @@ const today = (d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')
 const assetVersion = Date.now().toString();
 const formStartedAt = Date.now();
 const MAX_MESSAGE_LENGTH = 500;
+let nightlyRates = {};
 let siteContent = {
   heroEyebrow: 'ALPA CORRAL · CÓRDOBA', heroTitle: 'Una casa con alma', heroSubtitle: 'de sierra.',
   heroDescription: 'Un loft amplio entre árboles, madera y silencio. Hasta cinco personas, con todo lo necesario para disfrutar sin apuro.',
@@ -52,6 +53,7 @@ const fmtShort = iso => new Intl.DateTimeFormat('es-AR', { weekday: 'short', day
 
 async function loadAvailability() {
   const ranges = [];
+  try { const res = await fetch('tarifas.json?v='+Date.now(),{cache:'no-store'}); if(res.ok) nightlyRates=await res.json(); } catch {}
   for (const file of ['ocupado.json', 'ocupado-externo.json']) {
     try {
       const response = await fetch(`${file}?v=${Date.now()}`, { cache: 'no-store' });
@@ -67,6 +69,7 @@ async function loadAvailability() {
 function plusDays(iso, n) { const d = new Date(`${iso}T12:00:00`); d.setDate(d.getDate() + n); return localISO(d); }
 function rangeFree(a, b) { for (let d = a; d < b; d = plusDays(d, 1)) if (Booking.busy.has(d)) return false; return true; }
 function nightPrice(iso, nights) {
+  const special = Number(nightlyRates[iso]); if(Number.isFinite(special) && special>0) return special;
   if (nights === 1) return Number(siteContent.singleNight);
   const m = new Date(`${iso}T12:00:00`).getMonth();
   return [10, 11, 0, 1].includes(m) ? Number(siteContent.highNight) : Number(siteContent.regularNight);
