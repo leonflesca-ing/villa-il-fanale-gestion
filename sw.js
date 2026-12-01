@@ -1,4 +1,4 @@
-const CACHE = 'villa-il-fanale-v26';
+const CACHE = 'villa-il-fanale-v27';
 const CORE = [
   './', './index.html', './styles.css', './app.js', './manifest.json',
   './assets/icon-192.png', './assets/icon-512.png', './assets/farol.png', './assets/farol-claro.png', './assets/farol-verde.png',
@@ -20,7 +20,7 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== location.origin) return;
-  const dynamicPublicFile = url.pathname.includes('/assets/pagina-') || url.pathname.endsWith('/reservar/content.json') || url.pathname.endsWith('/reservar/config.js') || url.pathname.endsWith('/reservar/tarifas.json');
+  const dynamicPublicFile = url.pathname.includes('/assets/pagina-') || url.pathname.endsWith('/reservar/content.json') || url.pathname.endsWith('/reservar/config.js') || url.pathname.endsWith('/reservar/tarifas.json') || url.pathname.endsWith('/reservar/ocupado.json') || url.pathname.endsWith('/reservar/ocupado-externo.json');
   if (dynamicPublicFile) {
     event.respondWith(fetch(event.request, { cache: 'no-store' }));
     return;
