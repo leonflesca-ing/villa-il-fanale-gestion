@@ -1,4 +1,41 @@
 {
-  "updatedAt": "2026-12-01T15:08:27.377Z",
-  "ranges": []
+  "updatedAt": "2026-12-01T17:46:25.305Z",
+  "ranges": [
+    {
+      "id": "mwztxy7bmi5ly",
+      "start": "2026-11-28",
+      "end": "2026-12-09",
+      "source": "Directa"
+    },
+    {
+      "id": "mx4qpx6ugo7sq",
+      "start": "2026-12-09",
+      "end": "2026-12-11",
+      "source": "Directa"
+    },
+    {
+      "id": "mwdkt9rutmab1",
+      "start": "2026-12-11",
+      "end": "2026-12-13",
+      "source": "Booking.com"
+    },
+    {
+      "id": "mwdkq3n22udq8",
+      "start": "2026-12-31",
+      "end": "2027-01-03",
+      "source": "Directa"
+    },
+    {
+      "id": "mwztzsueq27as",
+      "start": "2027-02-15",
+      "end": "2027-02-03",
+      "source": "Directa"
+    },
+    {
+      "id": "mwzu0wdzzmbkx",
+      "start": "2027-02-15",
+      "end": "2027-03-03",
+      "source": "Directa"
+    }
+  ]
 }
