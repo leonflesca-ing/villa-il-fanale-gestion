@@ -88,7 +88,7 @@ function notifyHost_(request) {
     'La solicitud también quedó guardada en la hoja y puede sincronizarse desde la app de gestión.'
   ].join('\n');
   try {
-    MailApp.sendEmail(email, subject, body);
+    MailApp.sendEmail(email, subject, body, { name: 'Villa il Fanale', replyTo: 'villailfanale@gmail.com' });
     return true;
   } catch (error) {
     console.error(error);
