@@ -1589,6 +1589,7 @@ const Cloud = (() => {
     return JSON.parse(text);
   }
   async function writeRemote(secret) {
+    throw new Error('Escritura temporalmente bloqueada durante la recuperación');
     const body = { message: `Respaldo de datos ${new Date().toISOString()}`, content: textToBase64(await encrypt(state, secret)), branch: BRANCH, ...(lastSha ? { sha: lastSha } : {}) };
     const response = await fetchWithTimeout(endpoint(), { method: 'PUT', headers: { ...githubHeaders(token()), 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, GITHUB_WRITE_TIMEOUT_MS);
     if (response.status === 409 || response.status === 422) { await readRemote(); return writeRemote(secret); }
