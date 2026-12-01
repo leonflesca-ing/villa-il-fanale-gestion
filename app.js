@@ -1625,7 +1625,7 @@ const Cloud = (() => {
     setStatus('saving');
     try {
       const remote = await readRemote();
-      if (remote && (remote.updatedAt || 0) > (state.meta?.updatedAt || 0)) {
+      if (remote && (remote.updatedAt || 0) >= (state.meta?.updatedAt || 0)) {
         const data = await decrypt(remote, pass());
         await Memory.snapshot(state, 'Antes de traer datos de la nube');
         const photos = state.photoLibrary;
@@ -1675,11 +1675,11 @@ const Cloud = (() => {
         if (remote) {
           const data = await decrypt(remote, secret);
           localStorage.setItem(PASS_KEY, secret);
-          if ((remote.updatedAt || 0) > (state.meta?.updatedAt || 0)) {
+          if (remote) {
             await Memory.snapshot(state, 'Antes de conectar con la nube');
             const photos = state.photoLibrary; state = normalizeState(data); state.photoLibrary = photos || [];
             saveState('', { keepTimestamp: true, skipCloud: true });
-          } else await writeRemote(secret);
+          }
         } else {
           localStorage.setItem(PASS_KEY, secret);
           await writeRemote(secret);
