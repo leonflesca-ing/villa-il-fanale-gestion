@@ -10,3 +10,6 @@ Propiedades privadas necesarias en Apps Script:
 - `NOTIFY_EMAIL`: correo que recibirá cada solicitud nueva. Para Villa il Fanale: `juanleonflesca@gmail.com`.
 
 Después de actualizar `Code.gs`, crear una nueva implementación o editar la implementación web existente para que la URL pública use la versión nueva del script.
+
+## Remitente institucional
+La implementación debe ejecutarse como villailfanale@gmail.com, con acceso a la hoja y autorización de MailApp. Mantener NOTIFY_EMAIL como juanleonflesca@gmail.com y ADMIN_KEY existente. El nombre y replyTo no cambian por sí solos el remitente real. Verificar una solicitud de prueba antes de retirar la implementación anterior.
