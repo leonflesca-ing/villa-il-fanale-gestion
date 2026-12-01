@@ -19,6 +19,7 @@ const tvDate = value => value ? new Intl.DateTimeFormat('es-AR', { day: 'numeric
 const esc = value => String(value ?? '').replace(/[&<>'"]/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', "'":'&#39;', '"':'&quot;' }[char]));
 
 const defaultState = {
+  nightlyRates: {},
   leads: [],
   reservations: [],
   blocks: [],
@@ -304,6 +305,7 @@ function handleAction(action, id) {
     completeExternal: () => completeExternal(id), whatsappGuest: () => whatsappGuest(id),
     confirmDeposit: () => openDepositModal(id), copyText: () => copyText(id), syncCalendars: () => Externals.refresh(true),
     cloudSetup: () => Cloud.openSetup(), cloudSyncNow: () => Cloud.syncNow(true), cloudForget: () => Cloud.forgetDevice(),
+    editNightRate: () => editNightRate(id),
     restoreSnapshot: () => Memory.restore(Number(id))
   };
   actions[action]?.();
@@ -426,7 +428,7 @@ function renderCalendar() {
   const first = new Date(year, month, 1); const start = new Date(year, month, 1 - ((first.getDay()+6)%7));
   const days = Array.from({length:42}, (_,i) => { const d = new Date(start); d.setDate(start.getDate()+i); return d; });
   return `<section class="card">
-    <div class="card-header"><div><span class="eyebrow">RESERVAS, BLOQUEOS Y FERIADOS</span><h2>Disponibilidad</h2></div><div class="row-actions"><button data-action="newBlock">Bloquear fechas</button><button class="primary-button" data-action="newReservation">＋ Reserva</button></div></div>
+    <div class="card-header"><div><span class="eyebrow">RESERVAS, BLOQUEOS Y FERIADOS</span><h2>Disponibilidad</h2></div><div class="row-actions"><button data-action="editNightRate">Editar tarifas</button><button data-action="newBlock">Bloquear fechas</button><button class="primary-button" data-action="newReservation">＋ Reserva</button></div></div>
     <div class="cal-legend-admin"><span><i class="ch-direct"></i>Directa / WhatsApp</span><span><i class="ch-booking"></i>Booking.com</span><span><i class="ch-airbnb"></i>Airbnb</span><span><i class="pending-sw"></i>Esperando seña</span><span><i class="blocked-sw"></i>Bloqueo / feriado</span></div>
     <div class="calendar-toolbar"><button class="icon-button" data-action="prevMonth">‹</button><h2>${label}</h2><button class="icon-button" data-action="nextMonth">›</button></div>
     <div class="calendar-grid">${['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(x=>`<div class="weekday">${x}</div>`).join('')}${days.map(d=>calendarDay(d,month)).join('')}</div>
@@ -439,7 +441,29 @@ function calendarDay(d, shownMonth) {
   Externals.unmatched().forEach(e => { if (iso >= e.start && iso < e.end) { const first = iso === e.start, last = plusDay(iso) === e.end; events.push(`<button class="calendar-event bar ext ${channelClass(e.source)} ${first?'bar-start':''} ${last?'bar-end':''}" data-action="completeExternal" data-id="${esc(e.uid)}" title="${esc(e.source)} · completar datos">${first || weekStart ? `${esc(e.source)} · completar` : '&nbsp;'}</button>`); } });
   state.blocks.forEach(b => { if (iso >= b.start && iso <= b.end) events.push(`<div class="calendar-event blocked">Bloqueado</div>`); });
   const holiday = state.holidays.find(h => h.fecha === iso || h.date === iso); if (holiday) events.push(`<div class="calendar-event blocked">${esc(holiday.nombre || holiday.localName)}</div>`);
-  return `<div class="day ${d.getMonth()!==shownMonth?'outside':''} ${iso===todayISO()?'today':''}"><span class="day-number">${d.getDate()}</span>${events.slice(0,3).join('')}</div>`;
+  return `<div class="day ${d.getMonth()!==shownMonth?'outside':''} ${iso===todayISO()?'today':''}"><span class="day-number">${d.getDate()}</span><button class="night-rate" data-action="editNightRate" data-id="${iso}" title="Editar tarifa de esta noche">${money(calendarNightRate(iso))}${state.nightlyRates?.[iso] ? " *" : ""}</button>${events.slice(0,3).join('')}</div>`;
+}
+function calendarNightRate(iso) {
+  return Number(state.nightlyRates?.[iso]) || ([10,11,0,1].includes(new Date(iso+'T12:00:00').getMonth()) ? Number(state.settings.highNight) : Number(state.settings.regularNight));
+}
+function editNightRate(iso) {
+  const date = iso || todayISO();
+  openModal('Editar tarifas por noche', `<form id="night-rate-form"><p class="muted">Elegí la primera y última noche (ambas incluidas). La tarifa especial reemplaza el precio habitual incluso para una sola noche.</p><div class="form-grid">${field('Primera noche','start','date','',true,undefined,undefined,date)}${field('Última noche','end','date','',true,undefined,undefined,date)}${field('Precio por noche (ARS)','rate','number','',false,1,undefined,calendarNightRate(date))}</div><div class="form-actions"><button type="button" class="ghost-button" id="reset-night-rate">Volver a tarifa habitual</button><button class="primary-button">Guardar y publicar</button></div></form>`);
+  bindModal();
+  const form = document.querySelector('#night-rate-form');
+  async function apply(reset) {
+    const {start,end,rate} = Object.fromEntries(new FormData(form));
+    if (!start || !end || end < start || nightCount(start,plusDay(end)) > 730 || (!reset && (!Number.isSafeInteger(Number(rate)) || Number(rate)<=0))) return toast('Revisá las fechas y el precio');
+    const buttons = form.querySelectorAll('button'); buttons.forEach(b=>b.disabled=true);
+    try {
+      const next = {...(state.nightlyRates || {})};
+      for (const d of datesBetween(start,plusDay(end))) { if(reset) delete next[d]; else next[d]=Number(rate); }
+      await githubPutFile('reservar/tarifas.json',textToBase64(JSON.stringify(next,null,2)),'Actualizar tarifas por noche',sessionStorage.getItem(ADMIN_SESSION_KEY));
+      state.nightlyRates=next; saveState('Tarifas guardadas y publicadas'); closeModal(); render();
+    } catch(e) { toast(e.message || 'No se pudieron publicar las tarifas'); buttons.forEach(b=>b.disabled=false); }
+  }
+  form.addEventListener('submit',e=>{e.preventDefault();apply(false);});
+  document.querySelector('#reset-night-rate').addEventListener('click',()=>apply(true));
 }
 function renderTasks() {
   const open = state.tasks.filter(t=>!t.done), done = state.tasks.filter(t=>t.done);
@@ -1160,7 +1184,7 @@ function suggestPrice(checkin, checkout, override) {
     const competing=state.leads.filter(l=>l.status!=='convertida'&&rangesOverlap(checkin,checkout,l.checkin,l.checkout)).length;
     if(high||holiday||competing>=2){nightly=state.settings.highNight;reason=[high?'temporada alta (noviembre a febrero)':'',holiday?'feriado cercano':'',competing>=2?`${competing} consultas similares`:''].filter(Boolean).join(', ')+'. Precio final siempre a tu criterio.';}
   }
-  return {nights,nightly,total:nights*nightly,reason};
+  const dates = datesBetween(checkin,checkout); const total = dates.reduce((sum,d)=>sum+(Number(state.nightlyRates?.[d]) || nightly),0); if(dates.some(d=>state.nightlyRates?.[d])) reason='Incluye tarifas especiales por fecha.'; return {nights,nightly:nights?total/nights:nightly,total,reason};
 }
 function nightCount(a,b){return Math.max(0,Math.round((new Date(`${b}T12:00:00`)-new Date(`${a}T12:00:00`))/86400000));}
 function validDates(a,b){return a&&b&&b>a&&nightCount(a,b)>0;}
