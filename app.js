@@ -1457,7 +1457,7 @@ const Externals = (() => {
 
 /* ===== Publicar disponibilidad (sin nombres) para la página y las plataformas ===== */
 const Availability = (() => {
-  let timer = null;
+  let timer = null, lastPublishedHash = null;
   function ranges() {
     const list = activeReservations().map(r => ({ id: r.id, start: r.checkin, end: r.checkout, source: r.channel === 'Booking.com' ? 'Booking.com' : r.channel === 'Airbnb' ? 'Airbnb' : 'Directa' }));
     state.blocks.forEach(b => list.push({ id: b.id, start: b.start, end: plusDay(b.end), source: 'Directa' }));
@@ -1470,11 +1470,12 @@ const Availability = (() => {
   }
   async function publish() {
     const list = ranges(); const hash = JSON.stringify(list);
-    if (state.meta?.availabilityHash === hash) return;
+    if (!Cloud.ready()) return;
+    if (state.meta?.availabilityHash === hash && lastPublishedHash === hash) return;
     const token = sessionStorage.getItem(ADMIN_SESSION_KEY); if (!token) return;
     try {
       await githubPutFile('reservar/ocupado.json', textToBase64(JSON.stringify({ updatedAt: new Date().toISOString(), ranges: list }, null, 2) + '\n'), 'Actualizar disponibilidad', token);
-      state.meta.availabilityHash = hash; state.meta.availabilityAt = Date.now();
+      lastPublishedHash = hash; state.meta.availabilityHash = hash; state.meta.availabilityAt = Date.now();
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
     } catch (error) { console.warn('No se pudo publicar la disponibilidad', error); }
   }
@@ -1658,7 +1659,7 @@ const Cloud = (() => {
       const photos = state.photoLibrary;
       state = normalizeState(data); state.photoLibrary = photos || [];
       saveState('', { keepTimestamp: true, skipCloud: true });
-      hydrated = true; render(); setStatus('saved');
+      hydrated = true; Availability.schedule(); render(); setStatus('saved');
       if (manual) toast('Datos actualizados desde la nube');
     } catch (error) {
       hydrated = false; setStatus('error'); console.warn(error);
@@ -1706,7 +1707,7 @@ const Cloud = (() => {
         } else {
           throw new Error('No se encontró el respaldo existente');
         }
-        hydrated = true; dirty = false; setStatus('saved'); closeModal(); render(); toast('Memoria en la nube activada ✓');
+        hydrated = true; dirty = false; Availability.schedule(); setStatus('saved'); closeModal(); render(); toast('Memoria en la nube activada ✓');
       } catch (error) {
         button.disabled = false; button.textContent = exists ? 'Conectar' : 'Activar';
         errorBox.textContent = error?.name === 'OperationError' ? 'Esa no es la clave de respaldo de tu copia.' : (error.message || 'No se pudo conectar con GitHub.');
@@ -1728,7 +1729,7 @@ const Cloud = (() => {
     if (!enabled()) return `<h3>Memoria en la nube</h3><p class="muted">Guardá tus datos cifrados en GitHub para que no se pierdan y se vean en la compu y el celular.</p><div class="row-actions" style="justify-content:flex-start"><button class="primary-button" data-action="cloudSetup">Activar</button></div>`;
     return `<h3>Memoria en la nube <span class="pill"><span class="dot"></span>Activa</span></h3><p class="muted">Cada cambio se guarda solo, cifrado con tu clave de respaldo.</p><div class="row-actions" style="justify-content:flex-start"><button data-action="cloudSyncNow">Sincronizar ahora</button><button class="ghost-button" data-action="cloudForget">Desconectar este dispositivo</button></div>`;
   }
-  return { start, schedulePush, syncNow, openSetup, forgetDevice, banner, panel, renderStatus };
+  return { start, schedulePush, syncNow, openSetup, forgetDevice, banner, panel, renderStatus, ready: () => hydrated };
 })();
 
 init();
