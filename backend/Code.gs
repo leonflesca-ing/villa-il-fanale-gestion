@@ -57,6 +57,7 @@ function validateRequest_(data) {
   const guests = Number(data.guests);
   if (!Number.isInteger(guests) || guests < 1 || guests > 5) return 'invalid_guests';
   if (!clean_(data.checkin) || !clean_(data.checkout) || String(data.checkout) <= String(data.checkin)) return 'invalid_dates';
+  if (!( (Date.parse(data.checkout+'T12:00:00Z') - Date.parse(data.checkin+'T12:00:00Z')) / 86400000 >= 2)) return 'minimum_two_nights';
   if (String(data.message || '').length > MAX_MESSAGE_LENGTH) return 'message_too_long';
   return '';
 }
