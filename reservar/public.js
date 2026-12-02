@@ -26,7 +26,7 @@ let siteContent = {
   ],
   detailsImage: '../assets/cartel.png', detailsEyebrow: 'TODO LO NECESARIO', detailsTitle: 'Preparada para', detailsSubtitle: 'disfrutarla.',
   amenity1Title: 'Hasta 5 personas', amenity1Description: 'Una cama matrimonial y tres individuales.', amenity2Title: 'Cocina equipada', amenity2Description: 'Cocina a gas, heladera, microondas y vajilla completa.', amenity3Title: 'Amplia galería', amenity3Description: 'Un espacio exterior cómodo para comer y descansar.', amenity4Title: 'Jardín arbolado', amenity4Description: 'Sombra, flores y tranquilidad serrana.', amenity5Title: 'Calefacción', amenity5Description: 'Más confort para estadías frescas en las sierras.', amenity6Title: 'Alojamiento Airbnb privado', amenity6Description: 'Casa completa, independiente y sin compartir con otros huéspedes.',
-  rulesEyebrow: 'ANTES DE VENIR', rulesTitle: 'Información clara,', rulesSubtitle: 'estadías tranquilas.', rule1Value: '15:00', rule1Title: 'Ingreso', rule1Description: 'Check-in desde las 15 h, coordinado personalmente.', rule2Value: '11:00', rule2Title: 'Salida', rule2Description: 'Check-out hasta las 11 h.', rule3Value: '2+', rule3Title: 'Noches', rule3Description: 'Estadía mínima habitual de dos noches.', rule4Value: '50%', rule4Title: 'Seña', rule4Description: 'La reserva se confirma al recibir el 50%.', importantText: 'No incluye ropa blanca · No se permiten fiestas ni fumar dentro de la casa.',
+  rulesEyebrow: 'ANTES DE VENIR', rulesTitle: 'Información clara,', rulesSubtitle: 'estadías tranquilas.', rule1Value: '15:00', rule1Title: 'Ingreso', rule1Description: 'Check-in desde las 15 h, coordinado personalmente.', rule2Value: '11:00', rule2Title: 'Salida', rule2Description: 'Check-out hasta las 11 h.', rule3Value: '2+', rule3Title: 'Noches', rule3Description: 'Estadía mínima obligatoria de dos noches.', rule4Value: '50%', rule4Title: 'Seña', rule4Description: 'La reserva se confirma al recibir el 50%.', importantText: 'No incluye ropa blanca · No se permiten fiestas ni fumar dentro de la casa.',
   locationEyebrow: 'UBICACIÓN', locationTitle: 'Zona semicéntrica', locationSubtitle: 'de Alpa Corral.', locationDescription: 'Villa il Fanale se encuentra sobre calle Los Ligustros, en una zona semicéntrica de Alpa Corral: cerca del movimiento del pueblo, pero con la calma propia de una casa serrana.', locationMapQuery: 'Calle Los Ligustros, Alpa Corral, Córdoba', locationMapLink: 'https://maps.app.goo.gl/26wKytrGYrjpThU98',
   bookingEyebrow: 'TU PRÓXIMA ESCAPADA', bookingTitle: 'Reservá directo.', bookingDescription: 'Completá los datos básicos. La solicitud no bloquea el calendario: te responderemos con disponibilidad y valor definitivo. La reserva queda confirmada únicamente con la seña.', bookingImage: '../assets/frente.png', footerLocation: 'Alpa Corral · Córdoba · Argentina',
   regularNight: 60000, highNight: 65000, singleNight: 100000
@@ -96,8 +96,9 @@ function renderCalendar() {
       const past = iso < today, busy = Booking.busy.has(iso);
       const prevBusy = Booking.busy.has(plusDays(iso, -1));
       // Se puede salir un día ocupado (salida a la mañana) si la noche anterior está libre.
-      const canCheckout = Booking.start && !Booking.end && iso > Booking.start && rangeFree(Booking.start, iso);
-      const selectable = !past && (busy ? canCheckout : true);
+      const canCheckout = Booking.start && !Booking.end && nightCount(Booking.start, iso) >= 2 && rangeFree(Booking.start, iso);
+      const tooShort = Booking.start && !Booking.end && iso > Booking.start && nightCount(Booking.start, iso) < 2;
+      const selectable = !past && !tooShort && (busy ? canCheckout : true);
       const cls = ['cal-day', past ? 'past' : '', busy ? 'busy' : '', busy && !prevBusy ? 'busy-start' : '',
         iso === Booking.start ? 'sel-start' : '', iso === Booking.end ? 'sel-end' : '',
         Booking.start && Booking.end && iso > Booking.start && iso < Booking.end ? 'in-range' : '',
@@ -120,13 +121,14 @@ function pickDay(iso) {
   if (!Booking.start || Booking.end || iso <= Booking.start) {
     if (Booking.busy.has(iso)) return;
     Booking.start = iso; Booking.end = '';
+  } else if (nightCount(Booking.start, iso) < 2) { return;
   } else if (rangeFree(Booking.start, iso)) {
     Booking.end = iso;
   } else { Booking.start = Booking.busy.has(iso) ? '' : iso; Booking.end = ''; }
   syncSelection();
 }
 function setSelection(a, b) {
-  if (a && b && b > a && a >= today && rangeFree(a, b)) { Booking.start = a; Booking.end = b; }
+  if (a && b && nightCount(a,b) >= 2 && a >= today && rangeFree(a, b)) { Booking.start = a; Booking.end = b; }
   else if (a && !Booking.busy.has(a)) { Booking.start = a; Booking.end = ''; }
   const target = new Date(`${(Booking.start || today)}T12:00:00`); Booking.cursor = new Date(target.getFullYear(), target.getMonth(), 1);
   syncSelection();
@@ -134,7 +136,7 @@ function setSelection(a, b) {
 function syncSelection() {
   checkin.value = Booking.start || ''; checkout.value = Booking.end || '';
   const hint = document.querySelector('#cal-hint');
-  if (hint) hint.textContent = !Booking.start ? 'Tocá el día de llegada y después el de salida.' : !Booking.end ? `Llegada ${fmtShort(Booking.start)}. Ahora elegí el día de salida.` : `${fmtShort(Booking.start)} → ${fmtShort(Booking.end)} · podés cambiarlas tocando otro día.`;
+  if (hint) hint.textContent = !Booking.start ? 'Tocá el día de llegada y después el de salida.' : !Booking.end ? `Llegada ${fmtShort(Booking.start)}. Ahora elegí la salida (mínimo 2 noches).` : `${fmtShort(Booking.start)} → ${fmtShort(Booking.end)} · podés cambiarlas tocando otro día.`;
   const hbIn = document.querySelector('#hb-in'), hbOut = document.querySelector('#hb-out');
   if (hbIn) hbIn.textContent = Booking.start ? fmtShort(Booking.start) : 'Elegir fecha';
   if (hbOut) hbOut.textContent = Booking.end ? fmtShort(Booking.end) : 'Elegir fecha';
@@ -157,6 +159,7 @@ function updateEstimate() {
   if (!checkin.value || !checkout.value || checkout.value <= checkin.value) {
     estimate.innerHTML = '<span>Elegí tus fechas para ver el precio exacto.</span>'; estimate.classList.remove('ready'); return;
   }
+  if (nightCount(checkin.value, checkout.value) < 2) { estimate.textContent = 'La estadía mínima es de dos noches.'; estimate.classList.remove('ready'); return; }
   const q = quote(checkin.value, checkout.value);
   const groups = q.lines.reduce((acc, l) => { (acc[l.price] ??= 0); acc[l.price] += 1; return acc; }, {});
   estimate.classList.add('ready');
@@ -224,6 +227,7 @@ function validateRequest(values) {
   const guests = Number(values.guests);
   if (!Number.isInteger(guests) || guests < 1 || guests > 5) return 'La casa admite entre 1 y 5 huéspedes.';
   if (!values.checkin || !values.checkout || values.checkout <= values.checkin) return 'Elegí en el calendario el día de llegada y el de salida.';
+  if (!(nightCount(values.checkin, values.checkout) >= 2)) return 'La estadía mínima es de dos noches.';
   if (!rangeFree(values.checkin, values.checkout)) return 'Algunas de esas noches ya están ocupadas. Elegí otras fechas.';
   if (!values.accept) return 'Marcá la casilla de condiciones para continuar.';
   if ((values.message || '').length > MAX_MESSAGE_LENGTH) return `El comentario puede tener hasta ${MAX_MESSAGE_LENGTH} caracteres.`;
@@ -281,7 +285,7 @@ async function loadSiteContent(override) {
     'details-eyebrow': siteContent.detailsEyebrow, 'details-title': siteContent.detailsTitle, 'details-subtitle': siteContent.detailsSubtitle,
     'amenity-1-title': siteContent.amenity1Title, 'amenity-1-description': siteContent.amenity1Description, 'amenity-2-title': siteContent.amenity2Title, 'amenity-2-description': siteContent.amenity2Description, 'amenity-3-title': siteContent.amenity3Title, 'amenity-3-description': siteContent.amenity3Description, 'amenity-4-title': siteContent.amenity4Title, 'amenity-4-description': siteContent.amenity4Description, 'amenity-5-title': siteContent.amenity5Title, 'amenity-5-description': siteContent.amenity5Description, 'amenity-6-title': siteContent.amenity6Title, 'amenity-6-description': siteContent.amenity6Description,
     'rules-eyebrow': siteContent.rulesEyebrow, 'rules-title': siteContent.rulesTitle, 'rules-subtitle': siteContent.rulesSubtitle,
-    'rule-1-value': siteContent.rule1Value, 'rule-1-title': siteContent.rule1Title, 'rule-1-description': siteContent.rule1Description, 'rule-2-value': siteContent.rule2Value, 'rule-2-title': siteContent.rule2Title, 'rule-2-description': siteContent.rule2Description, 'rule-3-value': siteContent.rule3Value, 'rule-3-title': siteContent.rule3Title, 'rule-3-description': siteContent.rule3Description, 'rule-4-value': siteContent.rule4Value, 'rule-4-title': siteContent.rule4Title, 'rule-4-description': siteContent.rule4Description, 'important-text': siteContent.importantText,
+    'rule-1-value': siteContent.rule1Value, 'rule-1-title': siteContent.rule1Title, 'rule-1-description': siteContent.rule1Description, 'rule-2-value': siteContent.rule2Value, 'rule-2-title': siteContent.rule2Title, 'rule-2-description': siteContent.rule2Description, 'rule-3-value': siteContent.rule3Value, 'rule-3-title': siteContent.rule3Title, 'rule-3-description': 'Estadía mínima obligatoria de dos noches.', 'rule-4-value': siteContent.rule4Value, 'rule-4-title': siteContent.rule4Title, 'rule-4-description': siteContent.rule4Description, 'important-text': siteContent.importantText,
     'location-eyebrow': siteContent.locationEyebrow, 'location-title': siteContent.locationTitle, 'location-subtitle': siteContent.locationSubtitle, 'location-description': siteContent.locationDescription,
     'booking-eyebrow': siteContent.bookingEyebrow, 'booking-title': siteContent.bookingTitle, 'booking-description': siteContent.bookingDescription, 'footer-location': siteContent.footerLocation
   };
